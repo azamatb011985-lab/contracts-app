@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Журнал учёта договоров</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; position: sticky; top: 0; }
+    .warning { background-color: #ffeeba; }
+    .expired { background-color: #f8d7da; }
+    input, select { width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<h2>Журнал учёта договоров</h2>
+<table id="contractsTable">
+    <thead>
+        <tr>
+            <th>№ договора</th>
+            <th>Дата договора</th>
+            <th>Наименование клиента</th>
+            <th>ФИО контактного лица</th>
+            <th>Контактный телефон</th>
+            <th>Предмет договора</th>
+            <th>Сумма</th>
+            <th>Срок действия (мес.)</th>
+            <th>Ответственный менеджер</th>
+            <th>Статус</th>
+            <th>Дата окончания</th>
+            <th>Напоминание</th>
+        </tr>
+    </thead>
+    <tbody id="contractsBody">
+        <!-- Строки будут добавляться динамически -->
+    </tbody>
+</table>
+<script>
+const clients = [
+    ["Ерасыл-Айсана СПК", "Сайдахметов Ерболат Аманжолович", "+77058886877"],
+    ["Анна КХ", "Саруджиди Сергей Алексеевич", "+77051415719"],
+    ["Данекер ТОО", "Кайрат Абишев", "+77017181830"],
+    ["Иртыш-Organic Foods ТОО", "Герман", "+77775309725"],
+    ["Павлодарский Уезд Агро ТОО", "Жакия Кайрат", "+77011000915"],
+    ["Ксения КХ", "Бредихин Александр Николаевич", "+77054443904"],
+    ["ТрансДэйл ТОО", "Головашов Игорь Иванович", "+77055405191"]
+];
+
+function addRow(num, date, name, fio, phone) {
+    const tbody = document.getElementById('contractsBody');
+    const tr = document.createElement('tr');
+
+    const today = new Date();
+    const endDate = date ? new Date(date) : null;
+
+    let statusClass = "";
+    let reminder = "";
+
+    if (endDate) {
+        const diffDays = Math.floor((endDate - today) / (1000 * 60 * 60 * 24));
+        if (diffDays <= 30 && diffDays >= 0) {
+            statusClass = "warning";
+            reminder = "Скоро истекает";
+        } else if (diffDays < 0) {
+            statusClass = "expired";
+            reminder = "Просрочено";
+        }
+    }
+
+    tr.innerHTML = `
+        <td>${num}</td>
+        <td><input type="date"></td>
+        <td>${name}</td>
+        <td>${fio}</td>
+        <td>${phone}</td>
+        <td><input type="text"></td>
+        <td><input type="number" step="0.01"></td>
+        <td><input type="number"></td>
+        <td><input type="text"></td>
+        <td><select><option>Действует</option><option>Выполнен</option><option>Расторгнут</option><option>На продлении</option></select></td>
+        <td class="${statusClass}">${endDate ? endDate.toLocaleDateString() : ""}</td>
+        <td>${reminder}</td>
+    `;
+    tbody.appendChild(tr);
+}
+
+clients.forEach((client, index) => {
+    addRow(index + 1, null, client[0], client[1], client[2]);
+});
+</script>
+</body>
+</html>
